@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio Algebraico: Modelo de Áreas</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --error: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.5rem;
+            max-width: 1440px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Simulador Sticky en pantallas grandes */
+        .sim-panel {
+            position: sticky;
+            top: 1.5rem;
+            height: calc(100vh - 3rem);
+            min-height: 550px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sim-tip {
+            background-color: #eff6ff;
+            color: #1e40af;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #bfdbfe;
+            font-weight: 500;
+        }
+
+        .sim-panel iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            flex-grow: 1;
+        }
+
+        /* Panel de Actividades */
+        .guide-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--card-bg);
+            padding: 0.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .taller-content {
+            display: none;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .taller-content.active {
+            display: flex;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.75rem;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        details {
+            background: #f1f5f9;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-top: 0.75rem;
+            cursor: pointer;
+        }
+
+        details summary {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        details ul {
+            margin-top: 0.5rem;
+            padding-left: 1.25rem;
+            font-size: 0.92rem;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .input-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .input-box label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .input-box input {
+            padding: 0.6rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 0.8rem;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .option-label:hover {
+            background: #f8fafc;
+        }
+
+        .option-label input[type="radio"] {
+            margin-top: 0.25rem;
+        }
+
+        .verify-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .verify-btn:hover {
+            background: #059669;
+        }
+
+        .feedback {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .feedback.correct {
+            display: block;
+            background: #dcfce7;
+            color: var(--success);
+        }
+
+        .feedback.incorrect {
+            display: block;
+            background: #fee2e2;
+            color: var(--error);
+        }
+
+        .math-code {
+            background: #e2e8f0;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📐 Laboratorio Algebraico & PhET</h1>
+    <p>Exploración de Polinomios, Productos y Factorización con Modelos de Área</p>
+</header>
+
+<div class="container">
+    <!-- Panel Izquierdo: Simulador PhET -->
+    <div class="sim-panel">
+        <div class="sim-tip">
+            💡 Usa la pestaña inferior del simulador según el taller (<strong>"Explorar"</strong>, <strong>"Genérico"</strong>, <strong>"Variables"</strong> o <strong>"Juego"</strong>).
+        </div>
+        <iframe src="https://colorado.edu" allowfullscreen></iframe>
+    </div>
+
+    <!-- Panel Derecho: Talleres Interactivos -->
+    <div class="guide-panel">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('taller1', this)">Taller 1: Productos y Polinomios</button>
+            <button class="tab-btn" onclick="switchTab('taller2', this)">Taller 2: Factorización y Retos</button>
+        </div>
+
+        <!-- TALLER 1 -->
+        <div id="taller1" class="taller-content active">
+            <div class="card">
+                <h2>Exploración del Modelo de Áreas</h2>
+                <p>Abre la pestaña <strong>"Variables"</strong> en la barra inferior del simulador PhET. Tómate 3 minutos para explorar los botones, cambiar las dimensiones de los lados y observar cómo se calculan las áreas parciales y el área total.</p>
+                <details>
+                    <summary>ℹ Guía rápida de herramientas del simulador</summary>
+                    <ul>
+                        <li><strong>Partición (Líneas punteadas):</strong> Permiten dividir un rectángulo en 2 o 3 secciones para representar binomios o trinomios.</li>
+                        <li><strong>Productos parciales:</strong> Muestra el resultado de multiplicar el ancho por el alto de cada rectángulo interior.</li>
+                        <li><strong>Modelo (1x1, 2x2, etc.):</strong> Cambia la cantidad de términos de los factores en los bordes.</li>
+                    </ul>
+                </details>
+            </div>
+
+            <!-- Actividad 1 -->
+            <div class="card">
+                <h3>1️⃣ Configuración Inicial: Monomio por Binomio</h3>
+                <p>En la pestaña <strong>"Variables"</strong>, selecciona un modelo de <strong>1 × 2</strong>. Configura el lado izquierdo (alto) en <span class="math-code">x</span> y el lado superior (ancho) dividido en <span class="math-code">x</span> y <span class="math-code">5</span> (es decir, <span class="math-code">x(x + 5)</span>). Escribe los valores resultantes (usa <code>x^2</code> para equis al cuadrado):</p>
+                <div class="input-group">
+                    <div class="input-box">
+                        <label>Área parcial izquierda (x · x)</label>
+                        <input type="text" id="t1_q1_a" placeholder="Ej: x^2">
+                    </div>
+                    <div class="input-box">
+                        <label>Área parcial derecha (x · 5)</label>
